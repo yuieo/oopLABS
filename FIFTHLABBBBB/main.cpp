@@ -28,9 +28,13 @@ int main()
         history.pop();
     }
     std::cout << '\n';
-    RingBuffer<bool, 3> sensor;
+    std::cout << "Максимум до создания датчика: "
+              << RingBuffer<int, 3>::getMaxCapacity() << '\n';
+    RingBuffer<bool, 8> sensor;
     sensor.push(true);
     std::cout << "Датчик: ";
     printReading(std::cout, sensor.back());
     std::cout << '\n';
+    std::cout << "Максимум после создания датчика: "
+              << RingBuffer<int, 3>::getMaxCapacity() << '\n';
 }

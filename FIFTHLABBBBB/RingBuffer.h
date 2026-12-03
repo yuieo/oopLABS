@@ -38,13 +38,26 @@ struct RingBlockCopy<T, true>
     }
 };
 
+/** @brief Хранит рекорд ёмкости для группы буферов.
+ *  @tparam Group Все RingBuffer используют одну группу void.
+ */
+template <typename Group>
+class BufferStatistics
+{
+protected:
+    static std::size_t maxCapacity; ///< Наибольшая ёмкость с начала программы.
+};
+
+template <typename Group>
+std::size_t BufferStatistics<Group>::maxCapacity = 0;
+
 /**
  * @brief Хранит последние Capacity значений в порядке добавления.
  * @tparam T Тип значения с конструктором по умолчанию и копирующим присваиванием.
  * @tparam Capacity Максимальное количество значений, больше нуля.
  */
 template <typename T, std::size_t Capacity>
-class RingBuffer
+class RingBuffer : private BufferStatistics<void>
 {
     static_assert(Capacity > 0, "Capacity must be positive");
     static_assert(std::is_default_constructible<T>::value &&
@@ -61,7 +74,16 @@ class RingBuffer
 
 public:
     /** @brief Создаёт пустой буфер. */
-    RingBuffer() = default;
+    RingBuffer()
+    {
+        maxCapacity = std::max(maxCapacity, Capacity);
+    }
+
+    /** @brief Возвращает максимальную ёмкость среди всех созданных буферов. */
+    static std::size_t getMaxCapacity()
+    {
+        return maxCapacity;
+    }
 
     /** @brief Создаёт копию, размещая самое старое значение в ячейке 0.
      *  @param other Буфер, историю которого нужно скопировать.
