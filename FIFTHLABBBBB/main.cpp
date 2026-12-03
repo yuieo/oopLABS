@@ -15,6 +15,7 @@ int main()
 
     std::cout << "После push(40): " << buffer.front() << ' '
               << buffer.back() << '\n';
+    std::cout << "Среднее: " << movingAverage(buffer) << '\n';
     RingBuffer<int, 3> history(buffer);
     buffer.pop();
     std::cout << "После pop(): " << buffer.front() << ' '
@@ -22,8 +23,14 @@ int main()
     std::cout << "Копия:";
     for (int i = 0; i < 3; ++i)
     {
-        std::cout << ' ' << history.front();
+        std::cout << ' ';
+        printReading(std::cout, history.front());
         history.pop();
     }
+    std::cout << '\n';
+    RingBuffer<bool, 3> sensor;
+    sensor.push(true);
+    std::cout << "Датчик: ";
+    printReading(std::cout, sensor.back());
     std::cout << '\n';
 }

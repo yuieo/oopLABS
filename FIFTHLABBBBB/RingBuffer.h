@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstring>
+#include <ostream>
 #include <stdexcept>
 #include <type_traits>
 
@@ -53,6 +54,10 @@ class RingBuffer
     T data[Capacity]{};      ///< Ячейки для хранения значений.
     std::size_t first = 0;   ///< Индекс самого старого значения.
     std::size_t count = 0;   ///< Количество занятых ячеек.
+
+    /** @brief Даёт функции среднего доступ к занятым ячейкам. */
+    template <typename U, std::size_t N>
+    friend long double movingAverage(const RingBuffer<U, N>& buffer);
 
 public:
     /** @brief Создаёт пустой буфер. */
@@ -115,5 +120,40 @@ public:
         return data[(first + count - 1) % Capacity];
     }
 };
+
+/** @brief Вычисляет среднее арифметическое текущей истории.
+ *  @param buffer Буфер с арифметическим типом элементов.
+ *  @return Среднее по всем занятым ячейкам.
+ *  @throws std::out_of_range Если буфер пуст.
+ */
+template <typename T, std::size_t Capacity>
+long double movingAverage(const RingBuffer<T, Capacity>& buffer)
+{
+    static_assert(std::is_arithmetic<T>::value, "Average requires arithmetic values");
+    if (buffer.count == 0)
+        throw std::out_of_range("RingBuffer is empty");
+
+    long double sum = 0;
+    for (std::size_t i = 0; i < buffer.count; ++i)
+        sum += buffer.data[(buffer.first + i) % Capacity];
+    return sum / buffer.count;
+}
+
+/** @brief Выводит одно показание в заданный поток.
+ *  @param out Поток вывода.
+ *  @param value Значение показания.
+ */
+template <typename T>
+void printReading(std::ostream& out, const T& value)
+{
+    out << value;
+}
+
+/** @brief Выводит логическое состояние датчика словами. */
+template <>
+inline void printReading<bool>(std::ostream& out, const bool& value)
+{
+    out << (value ? "включён" : "выключен");
+}
 
 #endif
