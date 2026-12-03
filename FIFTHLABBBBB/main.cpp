@@ -15,7 +15,15 @@ int main()
 
     std::cout << "После push(40): " << buffer.front() << ' '
               << buffer.back() << '\n';
+    RingBuffer<int, 3> history(buffer);
     buffer.pop();
     std::cout << "После pop(): " << buffer.front() << ' '
               << buffer.back() << '\n';
+    std::cout << "Копия:";
+    for (int i = 0; i < 3; ++i)
+    {
+        std::cout << ' ' << history.front();
+        history.pop();
+    }
+    std::cout << '\n';
 }
